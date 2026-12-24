@@ -9,3 +9,6 @@ backend/data/resumes/*
 frontend/node_modules/
 frontend/.next/
 .DS_Store
+
+backend/data/screenshots/*
+backend/data/email_drafts/*

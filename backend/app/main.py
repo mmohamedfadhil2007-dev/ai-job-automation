@@ -85,11 +85,11 @@ def list_agent_runs(
 
 
 # Mount module routers as they are built:
-# from app.modules.agent1_search.router import router as search_router
-# app.include_router(search_router)
+from app.modules.agent1_search.router import router as search_router
+app.include_router(search_router)
 #
 # from app.modules.agent2_3_ai.router import router as ai_router
 # app.include_router(ai_router)
 #
-# from app.modules.agent4_apply.router import router as apply_router
-# app.include_router(apply_router)
+from app.modules.agent4_apply.router import router as apply_router
+app.include_router(apply_router)
