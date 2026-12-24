@@ -1,0 +1,20 @@
+{
+  "application_id": "app_mock_001",
+  "job_id": "mock_001",
+  "profile_id": "default_user",
+  "apply_url": "http://localhost:3001/jobs/mock_001",
+  "apply_type": "mock_form",
+  "tailored_summary": "Python backend developer experienced in FastAPI, PostgreSQL, REST APIs, and Docker.",
+  "tailored_bullets": [
+    "Built REST APIs with FastAPI and PostgreSQL handling structured JSON workflows.",
+    "Containerized backend services using Docker and automated endpoint checks with pytest."
+  ],
+  "cover_note": "Dear Acme Labs Team, I am applying for the Python Backend Developer role. My project experience aligns closely with FastAPI, SQL, PostgreSQL, and Docker.",
+  "answers": {
+    "Why do you want to work here?": "I enjoy building reliable backend APIs with Python and FastAPI and would love to contribute to Acme Labs.",
+    "What is your notice period?": "Immediate"
+  },
+  "tailored_resume_path": "data/resumes/mock_001.pdf",
+  "user_approved": false,
+  "status": "PENDING_APPROVAL"
+}

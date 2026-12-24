@@ -1,0 +1,18 @@
+{
+  "id": "default_user",
+  "full_name": "Alex Demo",
+  "email": "alex.demo@example.com",
+  "phone": "+91-90000-00000",
+  "location": "Remote",
+  "target_role": "Python Backend Developer",
+  "preferred_locations": ["Remote", "Bengaluru", "Chennai"],
+  "work_mode": "any",
+  "years_experience": 1.0,
+  "skills": ["Python", "FastAPI", "SQL", "PostgreSQL", "Docker", "Git", "REST APIs"],
+  "resume_text": "Alex Demo - Python Backend Developer\nSkills: Python, FastAPI, SQL, PostgreSQL, Docker, Git, REST APIs\nExperience:\n- Built REST APIs with FastAPI and PostgreSQL handling structured JSON workflows.\n- Containerized backend services using Docker and automated endpoint checks with pytest.",
+  "default_answers": {
+    "notice_period": "Immediate",
+    "expected_ctc": "Negotiable",
+    "work_authorization": "Authorized to work in India"
+  }
+}
