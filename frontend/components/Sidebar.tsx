@@ -83,7 +83,7 @@ export function Sidebar() {
         })}
       </nav>
 
-      <div className="hidden border-t border-neutral-200 p-4 text-xs text-neutral-600 md:block">
+      <div className="hidden border-t border-neutral-200 p-4 pb-16 text-xs text-neutral-600 md:block">
         <div className="space-y-2">
           <div className="flex items-center justify-between">
             <span>Backend API</span>
