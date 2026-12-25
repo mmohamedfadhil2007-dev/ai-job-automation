@@ -163,14 +163,9 @@ def prepare_single_application(
                 question,
             )
 
-            screening_answers[question] = (
-                field_result["answer"]
-                if (
-                    not field_result["needs_user_review"]
-                    and field_result["used_default_answer"]
-                )
-                else ""
-            )
+            answer = field_result["answer"].strip()
+            if answer and not field_result["needs_user_review"]:
+                screening_answers[question] = answer
 
         pdf_path = build_resume_pdf(
             profile=profile,
@@ -204,7 +199,7 @@ def prepare_single_application(
             db,
             agent_name="agent3_prep",
             action="prepare_application",
-            status="success",
+            status="SUCCESS",
             job_id=job.id,
             model_name=settings.LLM_MODEL,
             prompt_tokens=usage.get("prompt_tokens", 0),
@@ -238,7 +233,7 @@ def prepare_single_application(
             db,
             agent_name="agent3_prep",
             action="prepare_application",
-            status="failed",
+            status="FAILED",
             job_id=job.id,
             model_name=settings.LLM_MODEL,
             error_message=str(exc)[:500],
@@ -292,7 +287,7 @@ def answer_application_field(
                     db,
                     agent_name="agent3_prep",
                     action="answer_field",
-                    status="success",
+                    status="SUCCESS",
                     job_id=job.id,
                     meta={
                         "used_default_answer": True,
@@ -368,7 +363,7 @@ def answer_application_field(
             db,
             agent_name="agent3_prep",
             action="answer_field",
-            status="success",
+            status="SUCCESS",
             job_id=job.id,
             model_name=settings.LLM_MODEL,
             prompt_tokens=usage.get("prompt_tokens", 0),
@@ -397,7 +392,7 @@ def answer_application_field(
             db,
             agent_name="agent3_prep",
             action="answer_field",
-            status="failed",
+            status="FAILED",
             job_id=job.id,
             model_name=settings.LLM_MODEL,
             error_message=str(exc)[:500],

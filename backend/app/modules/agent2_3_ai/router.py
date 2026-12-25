@@ -31,13 +31,40 @@ router = APIRouter(
 )
 
 
+def model_name_matches(configured_model: str, available_model: str) -> bool:
+    """Treat an omitted tag and ``:latest`` as equivalent only."""
+    if configured_model == available_model:
+        return True
+
+    def without_latest_tag(model_name: str) -> str:
+        return (
+            model_name[:-len(":latest")]
+            if model_name.endswith(":latest")
+            else model_name
+        )
+
+    configured_base = without_latest_tag(configured_model)
+    available_base = without_latest_tag(available_model)
+    return (
+        configured_base == available_base
+        and (":" not in configured_model or configured_model.endswith(":latest"))
+        and (":" not in available_model or available_model.endswith(":latest"))
+    )
+
+
 @router.get("/health")
 def health_check():
     try:
         models = ollama_client.list_models()
 
-        chat_available = settings.LLM_MODEL in models
-        embed_available = settings.EMBED_MODEL in models
+        chat_available = any(
+            model_name_matches(settings.LLM_MODEL, model)
+            for model in models
+        )
+        embed_available = any(
+            model_name_matches(settings.EMBED_MODEL, model)
+            for model in models
+        )
 
         return {
             "status": "ok" if chat_available and embed_available else "degraded",

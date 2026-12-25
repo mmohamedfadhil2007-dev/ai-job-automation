@@ -196,6 +196,45 @@ def calculate_final_score(
     return max(0, min(100, round(score)))
 
 
+def analysis_result_from_job(job: Job, message: str = "") -> dict:
+    """Build the API's required analysis result from persisted job data.
+
+    Protected jobs do not need another LLM pass, but their skipped result still
+    has to satisfy ``AnalyzeJobResult`` when returned by a response-modelled
+    endpoint.
+    """
+    raw_requirements = (
+        job.extracted_reqs
+        if isinstance(job.extracted_reqs, dict)
+        else {}
+    )
+
+    def list_value(key: str) -> list[str]:
+        value = raw_requirements.get(key, [])
+        return value if isinstance(value, list) else []
+
+    requirements = {
+        "must_have_skills": list_value("must_have_skills"),
+        "nice_to_have_skills": list_value("nice_to_have_skills"),
+        "experience_required": raw_requirements.get("experience_required"),
+        "education": raw_requirements.get("education"),
+        "summary": raw_requirements.get("summary") or "",
+    }
+
+    return {
+        "job_id": job.id,
+        "title": job.title or "",
+        "company": job.company or "",
+        "status": job.status,
+        "match_score": int(job.match_score or 0),
+        "embedding_score": float(job.embedding_score or 0),
+        "matched_skills": job.matched_skills or [],
+        "missing_skills": job.missing_skills or [],
+        "extracted_reqs": requirements,
+        "match_reason": job.match_reason or message,
+    }
+
+
 def analyze_single_job(
     db: Session,
     profile: UserProfile,
@@ -205,16 +244,18 @@ def analyze_single_job(
     protected_statuses = {"APPROVED", "SUBMITTED", "SKIPPED"}
 
     if job.status in protected_statuses:
-        return {
-            "job_id": job.id,
-            "status": job.status,
-            "message": "Job already processed; skipped re-analysis.",
-        }
+        return analysis_result_from_job(
+            job,
+            "Job already processed; skipped re-analysis.",
+        )
 
     if not passes_hard_filter(job, profile):
         job.status = "REJECTED"
         db.commit()
-        return {"job_id": job.id, "status": "REJECTED"}
+        return analysis_result_from_job(
+            job,
+            "Job did not meet the hard filter.",
+        )
 
     try:
         embedding_score, embedding_usage = generate_embeddings(profile, job)
@@ -245,9 +286,9 @@ def analyze_single_job(
 
         log_agent_run(
             db,
-            agent_name="agent2",
+            agent_name="agent2_analysis",
             action="analyze_job",
-            status="success",
+            status="SUCCESS",
             job_id=job.id,
             model_name=settings.LLM_MODEL,
             prompt_tokens=(
@@ -280,16 +321,13 @@ def analyze_single_job(
 
         log_agent_run(
             db,
-            agent_name="agent2",
+            agent_name="agent2_analysis",
             action="analyze_job",
-            status="failed",
+            status="FAILED",
             job_id=job.id,
             model_name=settings.LLM_MODEL,
             error_message=str(exc)[:500],
         )
 
-        return {
-            "job_id": job.id,
-            "status": "FAILED",
-            "error": str(exc)[:200],
-        }
+        job.status = "FAILED"
+        return analysis_result_from_job(job, str(exc)[:200])

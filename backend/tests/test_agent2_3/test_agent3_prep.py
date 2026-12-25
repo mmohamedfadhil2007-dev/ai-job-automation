@@ -5,6 +5,7 @@ from app.modules.agent2_3_ai.agent3_prep import (
     answer_application_field,
     prepare_single_application,
 )
+from app.modules.agent2_3_ai.schemas_internal import ApplicationContentOutput
 
 
 def test_default_answer_skips_ollama(db):
@@ -99,3 +100,42 @@ def test_agent3_does_not_overwrite_submitted(db):
 
     assert result["status"] == "SUBMITTED"
     assert application.user_approved is True
+
+
+def test_agent3_omits_blank_review_needed_screening_answers(db):
+    profile = db.query(UserProfile).first()
+    job = db.query(Job).first()
+    job.status = "MATCHED"
+    job.screening_questions = ["Describe a project you built."]
+    db.commit()
+
+    content = ApplicationContentOutput(
+        tailored_summary="Python developer.",
+        tailored_bullets=["Built APIs."],
+        cover_note="Hello.",
+    )
+
+    with (
+        patch(
+            "app.modules.agent2_3_ai.agent3_prep.generate_application_content",
+            return_value=(
+                content,
+                {"prompt_tokens": 1, "eval_tokens": 1, "duration_ms": 1},
+            ),
+        ),
+        patch(
+            "app.modules.agent2_3_ai.agent3_prep.answer_application_field",
+            return_value={
+                "answer": "",
+                "needs_user_review": True,
+                "used_default_answer": False,
+            },
+        ),
+        patch(
+            "app.modules.agent2_3_ai.agent3_prep.build_resume_pdf",
+            return_value="data/resumes/test_job.pdf",
+        ),
+    ):
+        result = prepare_single_application(db, profile, job)
+
+    assert result["answers"] == {}
